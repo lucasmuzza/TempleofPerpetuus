@@ -11,6 +11,7 @@ public class PlayerInputHandler : MonoBehaviour
     public bool isJumping;
 
     public UnityEvent onInteract;
+    public UnityEvent onPause;
     
 
     public void OnMove(InputAction.CallbackContext context)
@@ -49,6 +50,15 @@ public class PlayerInputHandler : MonoBehaviour
         else
         {
             isJumping = false;
+        }
+    }
+
+    public void OnPause(InputAction.CallbackContext context)
+    {
+        if(context.performed)
+        {
+            Debug.Log("Pausing");
+            onPause?.Invoke();
         }
     }
 

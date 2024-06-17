@@ -8,7 +8,6 @@ public class TimeIncreaserPlatform : BaseInteractableObj
 {
     [SerializeField] private ParticleSystem _particleSystem;
     [SerializeField] private Light2D _light2D;
-    [SerializeField] private GameObject uiELementPrefab;
 
     
     public UnityEvent onIncreamentingTime;
@@ -25,7 +24,6 @@ public class TimeIncreaserPlatform : BaseInteractableObj
     {
         if(other.gameObject.CompareTag("Player"))
         {
-            uiObj = Instantiate(uiELementPrefab,_uiElementTransform.position,Quaternion.identity,transform);  
             playerInputHandler.onInteract.AddListener(Interacted);
             _particleSystem.Play();
             onIncreamentingTime?.Invoke();

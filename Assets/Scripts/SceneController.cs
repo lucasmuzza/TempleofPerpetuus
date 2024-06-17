@@ -25,10 +25,11 @@ public class SceneController : MonoBehaviour
         }
 
         SceneManager.sceneLoaded += OnSceneLoaded;
+        _animator = GetComponent<Animator>();
     }
     private void Start()
     {
-        _animator = GetComponent<Animator>();
+        
     }
     void Update()
     {

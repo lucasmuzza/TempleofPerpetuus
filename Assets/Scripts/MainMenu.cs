@@ -5,12 +5,14 @@ using UnityEngine.SceneManagement;
 
 public class MainMenu : MonoBehaviour
 {
-    
+    [SerializeField] private AudioSource _audioSource;   
 
     public void OnPlay()
     {
         Debug.Log("Starting game");
+        _audioSource.Play();
         SceneManager.LoadScene("StartCutscene");
+        
     }
 
     public void OnOptions()
@@ -20,6 +22,7 @@ public class MainMenu : MonoBehaviour
 
     public void OnQuit()
     {
+        _audioSource.Play();
         Application.Quit();
         Debug.Log("Quitting");
     }

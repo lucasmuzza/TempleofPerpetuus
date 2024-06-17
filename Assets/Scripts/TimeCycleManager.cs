@@ -35,33 +35,43 @@ public class TimeCycleManager : MonoBehaviour
         cycleTimer = cycleDuration;
         player = FindFirstObjectByType<PlayerController>().gameObject;
         timeIncreaserPlatform = FindFirstObjectByType<TimeIncreaserPlatform>();
-        timeIncreaserPlatform.onIncreamentingTime.AddListener(StartIncrementingTime);
-        timeIncreaserPlatform.onStopIncreamentingTime.AddListener(StopIncrementingTime);
+        if(timeIncreaserPlatform == null)
+        {
+            Debug.Log("Couldn't find the TimeIncreaserPlatform");
+        }
+        if(timeIncreaserPlatform != null)
+        {
+            timeIncreaserPlatform.onIncreamentingTime.AddListener(StartIncrementingTime);
+            timeIncreaserPlatform.onStopIncreamentingTime.AddListener(StopIncrementingTime);
+        }
     }
 
     void Update()
     {
-        Debug.Log(cycleTimer);
-        if (!isIncrementingTime)
+        //Debug.Log(cycleTimer);
+        if(timeIncreaserPlatform != null)
         {
-            // Decrement the timer each frame
-            cycleTimer -= Time.deltaTime;
+            if (!isIncrementingTime)
+            {
+                // Decrement the timer each frame
+                cycleTimer -= Time.deltaTime;
 
-            // Check if the cycle time has ended
-            if (cycleTimer <= 0)
-            {
-                ResetCycle();
+                // Check if the cycle time has ended
+                if (cycleTimer <= 0)
+                {
+                    ResetCycle();
+                }
             }
-        }
-        else
-        {
-            // Increment the timer each frame
-            cycleTimer += Time.deltaTime;
-            if (cycleTimer > cycleDuration)
+            else
             {
-                cycleTimer = cycleDuration; // Prevent exceeding the max cycle duration
+                // Increment the timer each frame
+                cycleTimer += Time.deltaTime;
+                if (cycleTimer > cycleDuration)
+                {
+                    cycleTimer = cycleDuration; // Prevent exceeding the max cycle duration
+                }
             }
-        }
+        } 
     }
 
     void ResetCycle()

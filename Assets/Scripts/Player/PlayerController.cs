@@ -8,12 +8,14 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(PlayerInput))] 
 public class PlayerController : MonoBehaviour
 {
+    public static PlayerController instance {get; private set;}
     [Header("Components")]
     [SerializeField] private PlayerInputHandler _playerInputHandler;
     [SerializeField] private Rigidbody2D _rb;
     [SerializeField] private BoxCollider2D _col;
     [SerializeField] private Animator _animator;
     [SerializeField] private SpriteRenderer _spriteRenderer;
+    [SerializeField] private AudioSource _audioSource;
 
     [Space(10)]
 
@@ -35,6 +37,7 @@ public class PlayerController : MonoBehaviour
     [Space(10)]
 
     [Header("Jump")]
+    [SerializeField] private bool _canJump;
     [SerializeField] private bool _jumpBuffered;
     [SerializeField] private float _jumpForce = 10f;
     [SerializeField] private float _jumpBuffer = 0.2f;
@@ -46,9 +49,30 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float _lowJumpMultiplier = 2f;
     private Vector2 direction;
 
-    // Adicione uma variável para rastrear tentativas de agarrar a borda
-    private bool _triedToGrabEdge = false;
+    [Space(10)]
 
+    [Header("SFX")]
+    [SerializeField] private List<AudioClip> _clips = new List<AudioClip>();
+
+    [SerializeField] private Material material;
+    [SerializeField] private bool _isVisible;
+    public float revealDuration = 1.0f; // Duration for the reveal effect
+    private bool _triedToGrabEdge = false;
+    private GameManager _gameManagerInstance;
+    private Transform _resetPos;
+
+    private void Awake()
+    {
+        if (instance == null)
+        {
+            instance = this;
+            DontDestroyOnLoad(gameObject);
+        }
+        else
+        {
+            Destroy(gameObject); 
+        }
+    }
     private void Start()
     {
         _playerInputHandler = GetComponent<PlayerInputHandler>();
@@ -56,6 +80,11 @@ public class PlayerController : MonoBehaviour
         _col = GetComponent<BoxCollider2D>();
         _animator = GetComponent<Animator>();
         _spriteRenderer = GetComponent<SpriteRenderer>();
+        _audioSource = GetComponent<AudioSource>();
+        _gameManagerInstance = GameManager.instance;
+        _gameManagerInstance.onOpenPauseMenu.AddListener(CantJump);
+        _gameManagerInstance.onClosePauseMenu.AddListener(CanJump);
+        _isVisible = true;
     }
 
     private void Update()
@@ -64,6 +93,13 @@ public class PlayerController : MonoBehaviour
         if (_isHanging && _playerInputHandler.DidJump())
         {
             HandleJumpFromHang();
+        }
+        if(_isVisible == false)
+        {
+            transform.position = _resetPos.position;
+            transform.rotation = _resetPos.rotation;
+            material.SetFloat("_DissolveAmount",0f);
+            _isVisible = true;
         }
     }
 
@@ -91,8 +127,12 @@ public class PlayerController : MonoBehaviour
     private void FixedUpdate()
     {
         if (_isHanging) return;
-
         HandleMovement();
+        // else if (_isGrounded && _moveInput == 0 || !_isGrounded && _moveInput != 0)
+        // {
+        //     Debug.Log("Stopped the SFX");
+        //     _audioSource.Stop();
+        // }
 
         if (_isGrounded)
         {
@@ -100,11 +140,13 @@ public class PlayerController : MonoBehaviour
             _lastTimeGrounded = Time.time;
             _rb.velocity = new Vector2(_rb.velocity.x, 0f);  // Reset vertical velocity on ground
             _isInAir = false;
+            _canJump = true;
             _triedToGrabEdge = false; // Reset edge grab attempt when grounded
         }
         else if (!_isGrounded && !_isHanging)
         {
             _isInAir = true;
+            _canJump = false;
             // Apply gravity modifiers
             if (_rb.velocity.y < 0)
             {
@@ -117,7 +159,7 @@ public class PlayerController : MonoBehaviour
         }
 
         // Jump buffering logic
-        if (_playerInputHandler.DidJump())
+        if (_playerInputHandler.DidJump() && _canJump)
         {
             if (_isGrounded || (Time.time - _lastTimeGrounded <= _jumpBuffer))
             {
@@ -147,12 +189,37 @@ public class PlayerController : MonoBehaviour
         }
     }
 
+    // Create a event and add Die to the Listener to desintegrate 
+    private void Die()
+    {
+        if(_isVisible)
+        {
+            StartCoroutine(Desintegrate());
+            // Add a remove Listener maybe
+        }
+    }
+    private IEnumerator Desintegrate()
+    {
+        float elapsedTime = 0f;
+        
+        while (elapsedTime < revealDuration)
+        {
+            elapsedTime += Time.deltaTime;
+            float revealAmount = Mathf.Lerp( 0f,1.1f, elapsedTime / revealDuration);
+            material.SetFloat("_DissolveAmount", revealAmount);
+            yield return null;
+        }
+
+        // Garantir que a plataforma esteja totalmente visível no final
+        material.SetFloat("DissolveAmount", 1.1f);
+        _isVisible = false;
+    }
+
     #region Movement
     private void HandleMovement()
     {
         _moveInput = _playerInputHandler.movementInput.x;
         _rb.velocity = new Vector2(_moveInput * _speed, _rb.velocity.y);
-
         if (_playerInputHandler.movementInput.x > 0)
         {
             _spriteRenderer.flipX = false;
@@ -165,22 +232,40 @@ public class PlayerController : MonoBehaviour
         if (_moveInput != 0)
         {
             _animator.SetBool("Moving", true);
+            
         }
-        else
+        else if(_moveInput == 0 && _isGrounded)
         {
             _animator.SetBool("Idle", true);
             _animator.SetBool("Moving", false);
+            //_audioSource.clip = _clips[0];
+            if(_audioSource.clip = _clips[0])
+            {
+                
+            }
+            
         }
     }
     #endregion
 
     #region Jump and Hang Methods
+    private void CantJump()
+    {
+        _canJump = false;
+    }
+    private void CanJump()
+    {
+        _canJump = true;
+    }
     private void HandleJump()
     {
         Debug.Log("DidJump");
         _animator.SetBool("Jumping", true);
         _rb.velocity = Vector2.up * _jumpForce;
+        _audioSource.clip = _clips[1];
+        _audioSource.Play();
         _isInAir = true;
+        _canJump = false;
         _isGrounded = false;
         _isHanging = false;
         _jumpBuffered = false;
@@ -189,7 +274,8 @@ public class PlayerController : MonoBehaviour
     private void HandleJumpFromHang()
     {
         Debug.Log("Jumping from hang");
-
+        _audioSource.clip = _clips[1];
+        _audioSource.Play();
         _rb.gravityScale = 1f;
         _rb.velocity = Vector2.up * (_jumpForce + 2.5f);
         _jumpBuffered = false;
@@ -242,11 +328,13 @@ public class PlayerController : MonoBehaviour
             _isInAir = false;
             _isGrounded = false;
             _isHanging = true;
+            _canJump = true;
             Debug.Log("Grabbed Edge");
         }
         else
         {
             _triedToGrabEdge = true; // Mark that an attempt was made
+            _canJump = false;
         }
     }
     #endregion
