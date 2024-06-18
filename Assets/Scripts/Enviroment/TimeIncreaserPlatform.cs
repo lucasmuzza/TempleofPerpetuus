@@ -17,7 +17,7 @@ public class TimeIncreaserPlatform : BaseInteractableObj
     {
         base.Awake();
         _particleSystem = GetComponentInChildren<ParticleSystem>();
-        _light2D = GetComponent<Light2D>();
+        _light2D = GetComponentInChildren<Light2D>();
         _light2D.enabled = false;
     }
     public override void OnTriggerEnter2D(Collider2D other)

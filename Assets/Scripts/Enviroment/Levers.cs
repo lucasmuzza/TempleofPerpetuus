@@ -8,30 +8,31 @@ public class Levers : BaseInteractableObj
     [SerializeField] private GameObject uiElement; 
     [SerializeField] private Animator _animator;
     [SerializeField] private MovingCellingTrigger _movingCellingTrigger;
+    [SerializeField] private MovingPlatformTrigger _movingPlatformTrigger;
     public UnityEvent<GameObject> onLeverActivated;
 
     public override void Awake()
     {
         base.Awake();
-        _animator = GetComponentInChildren<Animator>();
-        _movingCellingTrigger = GetComponent<MovingCellingTrigger>();
-        if(_movingCellingTrigger != null)
-        {
-            _movingCellingTrigger = MovingCellingTrigger.instance;
-        }
-        else{
-            Debug.Log("Dont have the trigger in lever");
-        }
+        _animator = GetComponentInChildren<Animator>();   
     }
     public void Start()
     {
         _movingCellingTrigger = GetComponent<MovingCellingTrigger>();
+        _movingPlatformTrigger = GetComponent<MovingPlatformTrigger>();
         if(_movingCellingTrigger != null)
         {
             _movingCellingTrigger = MovingCellingTrigger.instance;
         }
         else{
             Debug.Log("Dont have the trigger in lever");
+        }
+        if(_movingPlatformTrigger != null)
+        {
+            _movingPlatformTrigger = MovingPlatformTrigger.instance;
+        }
+        else{
+            Debug.Log("Dont have the moving platform trigger");
         }
     }
     public override void Interacted()
@@ -41,6 +42,10 @@ public class Levers : BaseInteractableObj
         if(_movingCellingTrigger != null)
         {
             _movingCellingTrigger.onTriggerActivated?.Invoke();
+        }
+        else if(_movingPlatformTrigger != null)
+        {
+            _movingPlatformTrigger.onTriggerActivated?.Invoke();
         }
         else{
             onLeverActivated?.Invoke(gameObject);

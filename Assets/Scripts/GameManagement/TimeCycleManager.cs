@@ -15,7 +15,7 @@ public class TimeCycleManager : MonoBehaviour
     public GameObject player;
     public TimeIncreaserPlatform timeIncreaserPlatform;
 
-    public UnityEvent onTimeRunOut;
+    public UnityEvent onReset;
 
     private float cycleTimer;
     private bool isIncrementingTime = false;
@@ -68,10 +68,10 @@ public class TimeCycleManager : MonoBehaviour
                 cycleTimer -= Time.deltaTime;
 
                 // Check if the cycle time has ended
-                if (cycleTimer <= 0)
-                {
-                    ResetCycle();
-                }
+                // if (cycleTimer <= 0)
+                // {
+                //     ResetCycle();
+                // }
             }
             else
             {
@@ -85,25 +85,25 @@ public class TimeCycleManager : MonoBehaviour
         }
     }
 
-    void ResetCycle()
-    {
-        // Reset the cycle timer
-        cycleTimer = cycleDuration;
-        SceneController.instance.LoadSceneByName("TempleStart");
-        // Teleport the player to the initial position
-        if (player != null && resetPosition != null)
-        {
-            player.transform.position = resetPosition.position;
-            player.transform.rotation = resetPosition.rotation;
-        }
-        else if(player == null)
-        {
-            player = FindFirstObjectByType<PlayerController>().gameObject;
-            player.transform.position = resetPosition.position;
-            player.transform.rotation = resetPosition.rotation;
-        }
+    // void ResetCycle()
+    // {
+    //     // Reset the cycle timer
+    //     cycleTimer = cycleDuration;
+    //     SceneController.instance.LoadSceneByName("TempleStart");
+    //     // Teleport the player to the initial position
+    //     if (player != null && resetPosition != null)
+    //     {
+    //         player.transform.position = resetPosition.position;
+    //         player.transform.rotation = resetPosition.rotation;
+    //     }
+    //     else if(player == null)
+    //     {
+    //         player = FindFirstObjectByType<PlayerController>().gameObject;
+    //         player.transform.position = resetPosition.position;
+    //         player.transform.rotation = resetPosition.rotation;
+    //     }
        
-    }
+    // }
 
     public void StartIncrementingTime()
     {
@@ -125,15 +125,16 @@ public class TimeCycleManager : MonoBehaviour
     {
         if(currentRestartLevelAmount > 0)
         {
+            onReset?.Invoke();
             currentRestartLevelAmount -= 1;
-        restartLevelAmount = currentRestartLevelAmount;
-        cycleTimer = _sceneStartTime;
-        player.GetComponent<PlayerController>().Die();
-        Debug.Log(currentRestartLevelAmount);
-        }
-        else{
-            Debug.Log("Cant anymore");
-        }
+            restartLevelAmount = currentRestartLevelAmount;
+            cycleTimer = _sceneStartTime;
+            player.GetComponent<PlayerController>().Die();
+            Debug.Log(currentRestartLevelAmount);
+            }
+            else{
+                Debug.Log("Cant anymore");
+            }
     }
         
 }

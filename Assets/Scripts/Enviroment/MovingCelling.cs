@@ -16,7 +16,7 @@ public class MovingCelling : MonoBehaviour
         transform.position = _startWaypoint.position;
         _timeCycleManagerInstance = TimeCycleManager.instance;
         _movingCellingTriggerInstance = MovingCellingTrigger.instance;
-        _timeCycleManagerInstance.onTimeRunOut.AddListener(ResetCellingPosition);
+        _timeCycleManagerInstance.onReset.AddListener(ResetCellingPosition);
         _movingCellingTriggerInstance.onTriggerActivated.AddListener(MoveCelling);
         
     }
@@ -26,7 +26,7 @@ public class MovingCelling : MonoBehaviour
     {
         if(_hasReseted == true)
         {
-            _timeCycleManagerInstance.onTimeRunOut.RemoveListener(ResetCellingPosition);
+            _timeCycleManagerInstance.onReset.RemoveListener(ResetCellingPosition);
         }
         if (_isMoving)
         {
@@ -43,7 +43,7 @@ public class MovingCelling : MonoBehaviour
 
         if (_hasReseted)
         {
-            _timeCycleManagerInstance.onTimeRunOut.RemoveListener(ResetCellingPosition);
+            _timeCycleManagerInstance.onReset.RemoveListener(ResetCellingPosition);
         }
     }
     private void MoveCelling()
