@@ -7,17 +7,33 @@ public class Levers : BaseInteractableObj
 {
     [SerializeField] private GameObject uiElement; 
     [SerializeField] private Animator _animator;
+    [SerializeField] private MovingCellingTrigger _movingCellingTrigger;
     public UnityEvent<GameObject> onLeverActivated;
 
     public override void Awake()
     {
         base.Awake();
         _animator = GetComponentInChildren<Animator>();
+        _movingCellingTrigger = GetComponent<MovingCellingTrigger>();
+        if(_movingCellingTrigger != null)
+        {
+            _movingCellingTrigger = MovingCellingTrigger.instance;
+        }
+        else{
+            Debug.Log("Dont have the trigger in lever");
+        }
     }
     public override void Interacted()
     {
         base.Interacted();
-        onLeverActivated?.Invoke(gameObject);
+        
+        if(_movingCellingTrigger != null)
+        {
+            _movingCellingTrigger.onTriggerActivated?.Invoke();
+        }
+        else{
+            onLeverActivated?.Invoke(gameObject);
+        }
         _animator.SetTrigger("LeverActive");
     }
     public override void OnTriggerEnter2D(Collider2D other)

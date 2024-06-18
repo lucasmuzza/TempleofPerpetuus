@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.SceneManagement;
 
 public class SceneController : MonoBehaviour
@@ -10,6 +11,9 @@ public class SceneController : MonoBehaviour
     // A cena atual em que o jogador está
     private Scene _currentScene;
     private Animator _animator;
+    private int _previousIndex;
+    private bool eventInvoked = false;
+    public UnityEvent onLevelChangeStoreTime;
 
     private void Awake()
     {
@@ -33,11 +37,10 @@ public class SceneController : MonoBehaviour
     }
     void Update()
     {
-        if(Input.GetKeyDown(KeyCode.E))
+        if(GetCurrentSceneIndex() != _previousIndex && eventInvoked == false)
         {
-            _animator.SetBool("FadeOut",true);
-            Debug.Log("Changing scene");
-            //LoadSceneByIndex();
+            onLevelChangeStoreTime?.Invoke();
+            eventInvoked = true;
         }
     }
 
@@ -50,8 +53,10 @@ public class SceneController : MonoBehaviour
     public void LoadSceneByIndex()
     {   
         
-        int buildIndex = GetCurrentSceneIndex() + 1;
-        SceneManager.LoadScene(buildIndex);
+        //int buildIndex = GetCurrentSceneIndex() + 2; // you need to comeback and change to 1 later.
+        eventInvoked = false;
+        _previousIndex = GetCurrentSceneIndex();
+        SceneManager.LoadScene(3);
         
     }
 

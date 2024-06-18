@@ -9,9 +9,11 @@ public class PlayerInputHandler : MonoBehaviour
     public Vector2 movementInput;
     public bool isInteracting;
     public bool isJumping;
+    public bool hasRestarted;
 
     public UnityEvent onInteract;
     public UnityEvent onPause;
+    public UnityEvent onRestartLevel;
     
 
     public void OnMove(InputAction.CallbackContext context)
@@ -61,6 +63,17 @@ public class PlayerInputHandler : MonoBehaviour
             onPause?.Invoke();
         }
     }
+    public void OnRestart(InputAction.CallbackContext context)
+    {
+        if(context.performed)
+        {
+            hasRestarted = true;
+            onRestartLevel?.Invoke();
+        }
+        else{
+            hasRestarted = false;
+        }
+    }
 
     public bool DidInteract()
     {
@@ -70,5 +83,9 @@ public class PlayerInputHandler : MonoBehaviour
     public bool DidJump()
     {
         return isJumping;
+    }
+    public bool DidRestart()
+    {
+        return hasRestarted; 
     }
 }

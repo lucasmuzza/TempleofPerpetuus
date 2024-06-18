@@ -222,7 +222,7 @@ public class PlayerController : MonoBehaviour
     }
 
     // Create a event and add Die to the Listener to desintegrate 
-    private void Die()
+    public void Die()
     {
         if(_isVisible)
         {

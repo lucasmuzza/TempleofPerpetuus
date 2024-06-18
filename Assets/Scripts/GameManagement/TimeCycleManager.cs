@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -7,7 +8,9 @@ public class TimeCycleManager : MonoBehaviour
 {
     public static TimeCycleManager instance { get; private set; }
 
+    public static int restartLevelAmount;
     public float cycleDuration; // Time in seconds for each cycle
+    public int currentRestartLevelAmount;
     public Transform resetPosition;
     public GameObject player;
     public TimeIncreaserPlatform timeIncreaserPlatform;
@@ -16,6 +19,8 @@ public class TimeCycleManager : MonoBehaviour
 
     private float cycleTimer;
     private bool isIncrementingTime = false;
+    private SceneController _sceneControllerInstance;
+    private float _sceneStartTime;
 
     private void Awake()
     {
@@ -28,13 +33,18 @@ public class TimeCycleManager : MonoBehaviour
         {
             Destroy(gameObject); 
         }
+        currentRestartLevelAmount = 3;
+        restartLevelAmount = currentRestartLevelAmount;
     }
 
     void Start()
     {
         cycleTimer = cycleDuration;
         player = FindFirstObjectByType<PlayerController>().gameObject;
+        player.GetComponent<PlayerInputHandler>().onRestartLevel.AddListener(RestartLevel);
         timeIncreaserPlatform = FindFirstObjectByType<TimeIncreaserPlatform>();
+        _sceneControllerInstance = SceneController.instance;
+        _sceneControllerInstance.onLevelChangeStoreTime.AddListener(StoreCurrentTime);
         if(timeIncreaserPlatform == null)
         {
             Debug.Log("Couldn't find the TimeIncreaserPlatform");
@@ -44,6 +54,7 @@ public class TimeCycleManager : MonoBehaviour
             timeIncreaserPlatform.onIncreamentingTime.AddListener(StartIncrementingTime);
             timeIncreaserPlatform.onStopIncreamentingTime.AddListener(StopIncrementingTime);
         }
+        Debug.Log(currentRestartLevelAmount);
     }
 
     void Update()
@@ -71,7 +82,7 @@ public class TimeCycleManager : MonoBehaviour
                     cycleTimer = cycleDuration; // Prevent exceeding the max cycle duration
                 }
             }
-        } 
+        }
     }
 
     void ResetCycle()
@@ -103,4 +114,26 @@ public class TimeCycleManager : MonoBehaviour
     {
         isIncrementingTime = false;
     }
+
+    public void StoreCurrentTime()
+    {
+        _sceneStartTime = cycleTimer;
+        Debug.Log("The scene Start time is: " + _sceneStartTime);
+    }
+
+    public void RestartLevel()
+    {
+        if(currentRestartLevelAmount > 0)
+        {
+            currentRestartLevelAmount -= 1;
+        restartLevelAmount = currentRestartLevelAmount;
+        cycleTimer = _sceneStartTime;
+        player.GetComponent<PlayerController>().Die();
+        Debug.Log(currentRestartLevelAmount);
+        }
+        else{
+            Debug.Log("Cant anymore");
+        }
+    }
+        
 }
