@@ -129,43 +129,19 @@ public class PlayerController : MonoBehaviour
             _isVisible = true;
         }
     }
-
-    private void OnDrawGizmos()
-    {
-        Gizmos.color = Color.red;
-        Gizmos.DrawRay(transform.position, Vector3.down * _groundCheckDistance);
-
-        Vector3 center = _col.bounds.center;
-        Vector3 extents = new Vector3(_col.bounds.extents.x + 0.1f, 0f, 0f);
-
-        Vector3 leftPoint = center - extents;
-        Vector3 rightPoint = center + extents;
-
-        // Draw the horizontal line
-        Gizmos.color = Color.blue;
-        Gizmos.DrawLine(leftPoint, rightPoint);
-
-        // Draw edge grabbing raycast
-        Gizmos.color = Color.green;
-        Vector2 handLevel = (Vector2)_col.bounds.center + Vector2.up * _col.bounds.extents.y;
-        Gizmos.DrawRay(handLevel, Vector2.right * _col.bounds.extents.x * Mathf.Sign(_moveInput));
-    }
-
     private void FixedUpdate()
     {
+        bool groundChecker = Physics2D.Raycast(transform.position, Vector2.down, _groundCheckDistance, _groundLayer);
+        _isGrounded = groundChecker;
         if (_isHanging) return;
-        HandleMovement();
-        // else if (_isGrounded && _moveInput == 0 || !_isGrounded && _moveInput != 0)
-        // {
-        //     Debug.Log("Stopped the SFX");
-        //     _audioSource.Stop();
-        // }
+        
+        
         if(_playerInputHandler.DidInteract())
         {
-            _animator.SetBool("Interacting",true);
-            
+            _animator.SetBool("Interacting",true);    
         }
-        _animator.SetBool("Interacting",false);
+
+
         if (_isGrounded)
         {
             _animator.SetBool("Jumping", false);
@@ -190,7 +166,7 @@ public class PlayerController : MonoBehaviour
             }
         }
 
-        // Jump buffering logic
+
         if (_playerInputHandler.DidJump() && _canJump)
         {
             if (_isGrounded || (Time.time - _lastTimeGrounded <= _jumpBuffer))
@@ -203,24 +179,47 @@ public class PlayerController : MonoBehaviour
                 _jumpBuffered = true;
             }
         }
+    
 
-        // Handle jump buffered
+        HandleMovement();
+
+
+        // Handle Jump Buffered
         if (_jumpBuffered && _isGrounded)
         {
             HandleJump();
         }
 
-        // Update grounded status
-        bool groundChecker = Physics2D.Raycast(transform.position, Vector2.down, _groundCheckDistance, _groundLayer);
-        _isGrounded = groundChecker;
 
-        // Handle edge grabbing
+        // Handle Edge Grabbing        
         if (_isInAir && !groundChecker && !_triedToGrabEdge && IsTouchingSide())
         {
             HandleEdgeGrabbing();
         }
     }
 
+    private void OnDrawGizmos()
+    {
+        Gizmos.color = Color.red;
+        Gizmos.DrawRay(transform.position, Vector3.down * _groundCheckDistance);
+
+        Vector3 center = _col.bounds.center;
+        Vector3 extents = new Vector3(_col.bounds.extents.x + 0.1f, 0f, 0f);
+
+        Vector3 leftPoint = center - extents;
+        Vector3 rightPoint = center + extents;
+
+        // Draw the horizontal line
+        Gizmos.color = Color.blue;
+        Gizmos.DrawLine(leftPoint, rightPoint);
+
+        // Draw edge grabbing raycast
+        Gizmos.color = Color.green;
+        Vector2 handLevel = (Vector2)_col.bounds.center + Vector2.up * _col.bounds.extents.y;
+        Gizmos.DrawRay(handLevel, Vector2.right * _col.bounds.extents.x * Mathf.Sign(_moveInput));
+    }
+    
+      
     // Create a event and add Die to the Listener to desintegrate 
     public void Die()
     {
@@ -327,38 +326,36 @@ public class PlayerController : MonoBehaviour
 
     private void HandleEdgeGrabbing()
     {
-        // Calculate the direction based on current move input
+        Vector2 headLevel = (Vector2)_col.bounds.center + Vector2.up * _col.bounds.extents.y;
         direction = Vector2.right * Mathf.Sign(_moveInput);
-
-        // Origin point for the raycast (hand level)
-        Vector2 handLevel = (Vector2)_col.bounds.center + Vector2.up * _col.bounds.extents.y;
-
-        // Raycast to detect edge grab
-        RaycastHit2D hit = Physics2D.Raycast(handLevel, direction, _col.bounds.extents.x + 0.1f, _groundLayer);
-
+        RaycastHit2D hit = Physics2D.Raycast(headLevel, direction, 1f, _groundLayer);
+        Debug.DrawRay(headLevel, direction * 1f, Color.red); // Draw the raycast in the scene view
         if (hit.collider != null)
         {
-            _animator.SetBool("Grabing", true);
-            _animator.SetBool("Jumping", false);
+            Debug.Log("Hitting the ledge");
+            if (hit.collider.TryGetComponent<GrabableLedge>(out GrabableLedge grabableLedge))
+            {
+                grabableLedge.Grab(hit.point, Mathf.Sign(_moveInput));
 
-            // Adjust position to snap to the edge
-            Vector3 snapPosition = hit.point;
-            snapPosition.x -= _col.bounds.extents.x * Mathf.Sign(_moveInput);
-            snapPosition.y += _col.bounds.extents.y;
-            transform.position = snapPosition - new Vector3(0, 1f, 0); // Adjust as necessary
+                _animator.SetBool("Grabing", true);
+                _animator.SetBool("Jumping", false);
 
-            // Stop all velocity and disable gravity
-            _rb.gravityScale = 0f;
-            _rb.velocity = Vector2.zero;
+                _rb.gravityScale = 0f;
+                _rb.velocity = Vector2.zero;
 
-            _isInAir = false;
-            _isGrounded = false;
-            _isHanging = true;
-            _canJump = true;
-            Debug.Log("Grabbed Edge");
+                _isInAir = false;
+                _isGrounded = false;
+                _isHanging = true;
+                _canJump = true;
+            }
+            else
+            {
+                Debug.Log("Collider does not have GrabableLedge component");
+            }
         }
         else
         {
+            Debug.Log("It's not hitting the grab ledge");
             _triedToGrabEdge = true; // Mark that an attempt was made
             _canJump = false;
         }

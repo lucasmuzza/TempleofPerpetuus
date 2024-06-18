@@ -8,7 +8,7 @@ public class BaseInteractableObj : MonoBehaviour, Interactable
     public Transform _uiElementTransform;
     public PlayerInputHandler playerInputHandler;
     public bool isInRange;
-    public GameObject uiObj;
+    protected GameObject uiObj;
 
     public virtual void Awake()
     {
