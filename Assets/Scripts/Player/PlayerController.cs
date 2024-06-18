@@ -219,7 +219,10 @@ public class PlayerController : MonoBehaviour
         Gizmos.DrawRay(handLevel, Vector2.right * _col.bounds.extents.x * Mathf.Sign(_moveInput));
     }
     
-      
+    public void StopInteracting()
+    {
+        _animator.SetBool("Interacting",false);
+    }  
     // Create a event and add Die to the Listener to desintegrate 
     public void Die()
     {

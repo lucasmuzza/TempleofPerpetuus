@@ -23,6 +23,17 @@ public class Levers : BaseInteractableObj
             Debug.Log("Dont have the trigger in lever");
         }
     }
+    public void Start()
+    {
+        _movingCellingTrigger = GetComponent<MovingCellingTrigger>();
+        if(_movingCellingTrigger != null)
+        {
+            _movingCellingTrigger = MovingCellingTrigger.instance;
+        }
+        else{
+            Debug.Log("Dont have the trigger in lever");
+        }
+    }
     public override void Interacted()
     {
         base.Interacted();
