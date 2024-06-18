@@ -6,7 +6,8 @@ using UnityEngine.Events;
 public class GameManager : MonoBehaviour
 {
     public static GameManager instance { get; private set;}
-
+    
+    public AudioSource audioSource;
     public PlayerController playerControllerInstance;
     public PauseMenu pauseMenuInstance;
     public bool isGamePaused = false;
@@ -27,6 +28,7 @@ public class GameManager : MonoBehaviour
     void Start()
     {
         isGamePaused = false;
+        audioSource = GetComponent<AudioSource>();
         playerControllerInstance = PlayerController.instance;
         pauseMenuInstance = PauseMenu.instance;
         playerControllerInstance.GetComponent<PlayerInputHandler>().onPause.AddListener(OnPause);

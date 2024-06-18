@@ -28,7 +28,14 @@ public class Door : MonoBehaviour
 
     private void OnLeverActivated(GameObject lever)
     {
-        levers.Add(lever);
+        if(!levers.Contains(lever))
+        {
+            levers.Add(lever);
+        }
+        else
+        {
+            Debug.Log("Cant add this anymore");
+        }
     }
 
     private void OpenDoor()

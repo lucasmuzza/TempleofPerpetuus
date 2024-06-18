@@ -54,7 +54,7 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _DissolveAmount: 0
+    - _DissolveAmount: 1.1
     - _DissolveScale: 360
     - _OutlineThickness: 0.1
     - _SpiralStrengh: 0

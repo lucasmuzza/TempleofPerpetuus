@@ -16,6 +16,9 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private Animator _animator;
     [SerializeField] private SpriteRenderer _spriteRenderer;
     [SerializeField] private AudioSource _audioSource;
+    [SerializeField] private Material _material;
+    [SerializeField] private Transform _resetPos;
+
 
     [Space(10)]
 
@@ -54,12 +57,16 @@ public class PlayerController : MonoBehaviour
     [Header("SFX")]
     [SerializeField] private List<AudioClip> _clips = new List<AudioClip>();
 
-    [SerializeField] private Material material;
+    [Space(10)]
+
+    [Header("VFX")]
     [SerializeField] private bool _isVisible;
+
     public float revealDuration = 1.0f; // Duration for the reveal effect
     private bool _triedToGrabEdge = false;
     private GameManager _gameManagerInstance;
-    private Transform _resetPos;
+    private DangerObjs[] _dangerObjs;
+    private Transform[] _temps;
 
     private void Awake()
     {
@@ -81,9 +88,29 @@ public class PlayerController : MonoBehaviour
         _animator = GetComponent<Animator>();
         _spriteRenderer = GetComponent<SpriteRenderer>();
         _audioSource = GetComponent<AudioSource>();
+        _material = GetComponent<Renderer>().material;
+        _material.SetFloat("DissolveAmount",0f);
+        
         _gameManagerInstance = GameManager.instance;
         _gameManagerInstance.onOpenPauseMenu.AddListener(CantJump);
         _gameManagerInstance.onClosePauseMenu.AddListener(CanJump);
+        _dangerObjs = FindObjectsOfType<DangerObjs>();
+        _temps = FindObjectsOfType<Transform>();
+        foreach(DangerObjs dangerObj in _dangerObjs)
+        {
+            dangerObj.GetComponent<DangerObjs>().onKillPlayer.AddListener(Die);
+        }
+        foreach(Transform temp in _temps)
+        {
+            if(temp.gameObject.CompareTag("ResetPoint"))
+            {
+                _resetPos = temp;
+                break;
+            }
+            else{
+                continue;
+            }
+        }
         _isVisible = true;
     }
 
@@ -98,7 +125,7 @@ public class PlayerController : MonoBehaviour
         {
             transform.position = _resetPos.position;
             transform.rotation = _resetPos.rotation;
-            material.SetFloat("_DissolveAmount",0f);
+            _material.SetFloat("_DissolveAmount",0f);
             _isVisible = true;
         }
     }
@@ -133,7 +160,12 @@ public class PlayerController : MonoBehaviour
         //     Debug.Log("Stopped the SFX");
         //     _audioSource.Stop();
         // }
-
+        if(_playerInputHandler.DidInteract())
+        {
+            _animator.SetBool("Interacting",true);
+            
+        }
+        _animator.SetBool("Interacting",false);
         if (_isGrounded)
         {
             _animator.SetBool("Jumping", false);
@@ -195,7 +227,6 @@ public class PlayerController : MonoBehaviour
         if(_isVisible)
         {
             StartCoroutine(Desintegrate());
-            // Add a remove Listener maybe
         }
     }
     private IEnumerator Desintegrate()
@@ -206,12 +237,12 @@ public class PlayerController : MonoBehaviour
         {
             elapsedTime += Time.deltaTime;
             float revealAmount = Mathf.Lerp( 0f,1.1f, elapsedTime / revealDuration);
-            material.SetFloat("_DissolveAmount", revealAmount);
+            _material.SetFloat("_DissolveAmount", revealAmount);
             yield return null;
         }
 
         // Garantir que a plataforma esteja totalmente visível no final
-        material.SetFloat("DissolveAmount", 1.1f);
+        _material.SetFloat("DissolveAmount", 1.1f);
         _isVisible = false;
     }
 
@@ -238,12 +269,7 @@ public class PlayerController : MonoBehaviour
         {
             _animator.SetBool("Idle", true);
             _animator.SetBool("Moving", false);
-            //_audioSource.clip = _clips[0];
-            if(_audioSource.clip = _clips[0])
-            {
-                
-            }
-            
+            _audioSource.clip = _clips[0];
         }
     }
     #endregion
