@@ -14,6 +14,7 @@ public class SceneController : MonoBehaviour
     private int _previousIndex;
     private bool eventInvoked = false;
     public UnityEvent onLevelChangeStoreTime;
+    public UnityEvent onLevelChange;
 
     private void Awake()
     {
@@ -40,6 +41,7 @@ public class SceneController : MonoBehaviour
         if(GetCurrentSceneIndex() != _previousIndex && eventInvoked == false)
         {
             onLevelChangeStoreTime?.Invoke();
+            onLevelChange?.Invoke();
             eventInvoked = true;
         }
     }

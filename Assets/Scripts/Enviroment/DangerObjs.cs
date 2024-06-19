@@ -23,6 +23,7 @@ public class DangerObjs : MonoBehaviour
         if(other.gameObject.CompareTag("Player"))
         {
             onKillPlayer?.Invoke();
+            Debug.Log("Killing");
             other.gameObject.GetComponent<PlayerInputHandler>().movementInput = Vector2.zero;
         }
     }

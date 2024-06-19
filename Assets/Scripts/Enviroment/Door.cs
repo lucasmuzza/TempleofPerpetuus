@@ -7,22 +7,40 @@ public class Door : MonoBehaviour
 {
     
     public Levers[] leversOnScene;
-    public List<GameObject> levers;
+    public List<GameObject> levers; 
+    [SerializeField] private Animator _animator;
+    [SerializeField] private bool _hasLevers;
+    [SerializeField] private bool _hasOpenedDoor;
+    private SceneController _sceneControllerInstance;
+    private TimeCycleManager _timeCycleManagerInstance;
+    private DoorTrigger _doorTrigger;
     void Start()
     {
         leversOnScene = FindObjectsOfType<Levers>();
-        foreach(Levers lever in leversOnScene)
+        _doorTrigger = FindObjectOfType<DoorTrigger>();
+        _animator = GetComponentInChildren<Animator>();
+        if(_hasLevers)
         {
-            lever.GetComponent<Levers>().onLeverActivated.AddListener(OnLeverActivated);
+            foreach(Levers lever in leversOnScene)
+            {
+                lever.GetComponent<Levers>().onLeverActivated.AddListener(OnLeverActivated);
+            }
         }
-
+        _hasOpenedDoor = false;
+        _sceneControllerInstance = SceneController.instance;
+        _timeCycleManagerInstance = TimeCycleManager.instance;
+        _timeCycleManagerInstance.onReset.AddListener(CloseDoor);
     }
 
     void Update()
     {
-        if(levers.Count == leversOnScene.Length)
+        if( _hasLevers && levers.Count == leversOnScene.Length)
         {
             OpenDoor();
+        }
+        else if(!_hasLevers)
+        {
+            _doorTrigger.onOpenDoor.AddListener(OpenDoor);
         }
     }
 
@@ -38,8 +56,23 @@ public class Door : MonoBehaviour
         }
     }
 
+    private void CloseDoor()
+    {
+        _animator.SetBool("Opening", false);
+        _hasOpenedDoor = false;
+    }
     private void OpenDoor()
     {
         Debug.Log("Open the door");
+        _animator.SetBool("Opening", true);
+        _hasOpenedDoor = true;
+    }
+
+    public void OnTriggerEnter2D(Collider2D other)
+    {
+        if(other.gameObject.CompareTag("Player") && _hasOpenedDoor)
+        {
+            _sceneControllerInstance.LoadSceneByIndex();
+        }
     }
 }

@@ -10,12 +10,14 @@ public class TimeCycleManager : MonoBehaviour
 
     public static int restartLevelAmount;
     public float cycleDuration; // Time in seconds for each cycle
+    public float _maxAmountOfRecover;
     public int currentRestartLevelAmount;
     public Transform resetPosition;
     public GameObject player;
     public TimeIncreaserPlatform timeIncreaserPlatform;
 
     public UnityEvent onReset;
+    public UnityEvent onUpdateSprites;
 
     private float cycleTimer;
     private bool isIncrementingTime = false;
@@ -59,7 +61,6 @@ public class TimeCycleManager : MonoBehaviour
 
     void Update()
     {
-        //Debug.Log(cycleTimer);
         if(timeIncreaserPlatform != null)
         {
             if (!isIncrementingTime)
@@ -68,15 +69,23 @@ public class TimeCycleManager : MonoBehaviour
                 cycleTimer -= Time.deltaTime;
 
                 // Check if the cycle time has ended
-                // if (cycleTimer <= 0)
-                // {
-                //     ResetCycle();
-                // }
+                if (cycleTimer <= 0)
+                {
+                    ResetCycle();
+                }
             }
             else
             {
                 // Increment the timer each frame
                 cycleTimer += Time.deltaTime;
+
+                // Check if the cycle timer exceeds the maximum recoverable amount
+                if (cycleTimer > _sceneStartTime + _maxAmountOfRecover)
+                {
+                    cycleTimer = _sceneStartTime + _maxAmountOfRecover; // Prevent exceeding the max recoverable amount
+                }
+
+                // Ensure cycle timer does not exceed the total cycle duration
                 if (cycleTimer > cycleDuration)
                 {
                     cycleTimer = cycleDuration; // Prevent exceeding the max cycle duration
@@ -102,7 +111,6 @@ public class TimeCycleManager : MonoBehaviour
             player.transform.position = resetPosition.position;
             player.transform.rotation = resetPosition.rotation;
         }
-       
     }
 
     public void StartIncrementingTime()

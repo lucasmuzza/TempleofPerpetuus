@@ -10,7 +10,6 @@ public class MovingCelling : MonoBehaviour
     private TimeCycleManager _timeCycleManagerInstance;
     private MovingCellingTrigger _movingCellingTriggerInstance;
     private bool _isMoving = false;
-    private bool _hasReseted = false;
     void Start()
     {
         transform.position = _startWaypoint.position;
@@ -24,10 +23,6 @@ public class MovingCelling : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if(_hasReseted == true)
-        {
-            _timeCycleManagerInstance.onReset.RemoveListener(ResetCellingPosition);
-        }
         if (_isMoving)
         {
             // Mover o teto
@@ -40,20 +35,15 @@ public class MovingCelling : MonoBehaviour
                 _isMoving = false; // Parar o movimento quando o teto alcançar o ponto final
             }
         }
-
-        if (_hasReseted)
-        {
-            _timeCycleManagerInstance.onReset.RemoveListener(ResetCellingPosition);
-        }
     }
-    private void MoveCelling()
+    public void MoveCelling()
     {
         _isMoving = true;
     }
 
-    private void ResetCellingPosition()
+    public void ResetCellingPosition()
     {
         transform.position = _startWaypoint.position;
-        _hasReseted = true;
+        _isMoving = false;
     }
 }

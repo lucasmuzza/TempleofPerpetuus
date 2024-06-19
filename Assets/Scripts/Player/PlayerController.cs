@@ -50,7 +50,6 @@ public class PlayerController : MonoBehaviour
     [Header("Fall")]
     [SerializeField] private float _fallMultiplier = 2.5f;
     [SerializeField] private float _lowJumpMultiplier = 2f;
-    private Vector2 direction;
 
     [Space(10)]
 
@@ -64,8 +63,10 @@ public class PlayerController : MonoBehaviour
 
     public float revealDuration = 1.0f; // Duration for the reveal effect
     private bool _triedToGrabEdge = false;
+    private Vector2 direction;
+    private SceneController _sceneControllerInstance;
     private GameManager _gameManagerInstance;
-    private DangerObjs[] _dangerObjs;
+    [SerializeField] private DangerObjs[] _dangerObjs;
     private Transform[] _temps;
 
     private void Awake()
@@ -73,33 +74,39 @@ public class PlayerController : MonoBehaviour
         if (instance == null)
         {
             instance = this;
-            DontDestroyOnLoad(gameObject);
+            //DontDestroyOnLoad(gameObject);
         }
-        else
-        {
-            Destroy(gameObject); 
-        }
+        // else
+        // {
+        //     Destroy(gameObject); 
+        // }
     }
     private void Start()
     {
         _playerInputHandler = GetComponent<PlayerInputHandler>();
+
         _rb = GetComponent<Rigidbody2D>();
         _col = GetComponent<BoxCollider2D>();
+
         _animator = GetComponent<Animator>();
         _spriteRenderer = GetComponent<SpriteRenderer>();
+
         _audioSource = GetComponent<AudioSource>();
+
         _material = GetComponent<Renderer>().material;
         _material.SetFloat("DissolveAmount",0f);
         
         _gameManagerInstance = GameManager.instance;
         _gameManagerInstance.onOpenPauseMenu.AddListener(CantJump);
         _gameManagerInstance.onClosePauseMenu.AddListener(CanJump);
-        _dangerObjs = FindObjectsOfType<DangerObjs>();
+
         _temps = FindObjectsOfType<Transform>();
+        _isVisible = true;
         foreach(DangerObjs dangerObj in _dangerObjs)
         {
             dangerObj.GetComponent<DangerObjs>().onKillPlayer.AddListener(Die);
         }
+
         foreach(Transform temp in _temps)
         {
             if(temp.gameObject.CompareTag("ResetPoint"))
@@ -111,7 +118,8 @@ public class PlayerController : MonoBehaviour
                 continue;
             }
         }
-        _isVisible = true;
+        _sceneControllerInstance = SceneController.instance;
+        _sceneControllerInstance.onLevelChange.AddListener(Reset);
     }
 
     private void Update()
@@ -145,6 +153,7 @@ public class PlayerController : MonoBehaviour
         if (_isGrounded)
         {
             _animator.SetBool("Jumping", false);
+            _animator.SetBool("Falling",false);
             _lastTimeGrounded = Time.time;
             _rb.velocity = new Vector2(_rb.velocity.x, 0f);  // Reset vertical velocity on ground
             _isInAir = false;
@@ -155,6 +164,7 @@ public class PlayerController : MonoBehaviour
         {
             _isInAir = true;
             _canJump = false;
+            _animator.SetBool("Falling",true);
             // Apply gravity modifiers
             if (_rb.velocity.y < 0)
             {
@@ -196,36 +206,26 @@ public class PlayerController : MonoBehaviour
         {
             HandleEdgeGrabbing();
         }
-    }
-
-    private void OnDrawGizmos()
-    {
-        Gizmos.color = Color.red;
-        Gizmos.DrawRay(transform.position, Vector3.down * _groundCheckDistance);
-
-        Vector3 center = _col.bounds.center;
-        Vector3 extents = new Vector3(_col.bounds.extents.x + 0.1f, 0f, 0f);
-
-        Vector3 leftPoint = center - extents;
-        Vector3 rightPoint = center + extents;
-
-        // Draw the horizontal line
-        Gizmos.color = Color.blue;
-        Gizmos.DrawLine(leftPoint, rightPoint);
-
-        // Draw edge grabbing raycast
-        Gizmos.color = Color.green;
-        Vector2 handLevel = (Vector2)_col.bounds.center + Vector2.up * _col.bounds.extents.y;
-        Gizmos.DrawRay(handLevel, Vector2.right * _col.bounds.extents.x * Mathf.Sign(_moveInput));
-    }
-    
+    }    
     public void StopInteracting()
     {
         _animator.SetBool("Interacting",false);
     }  
-    // Create a event and add Die to the Listener to desintegrate 
+
+    #region Die and Reset
+    public void Reset()
+    {
+        _material.SetFloat("_DissolveAmount",0f);
+        _isVisible = true;
+        transform.position = _resetPos.position;
+        transform.rotation = _resetPos.rotation;
+    }
     public void Die()
     {
+        Debug.Log("Dying");
+        _animator.SetBool("Moving",false);
+        _animator.SetBool("Falling",false);
+        _animator.SetBool("Jumping",false);
         if(_isVisible)
         {
             StartCoroutine(Desintegrate());
@@ -245,9 +245,10 @@ public class PlayerController : MonoBehaviour
 
         // Garantir que a plataforma esteja totalmente visível no final
         _material.SetFloat("DissolveAmount", 1.1f);
-        _isVisible = false;
+        Reset();
     }
-
+    #endregion
+    
     #region Movement
     private void HandleMovement()
     {
@@ -364,4 +365,24 @@ public class PlayerController : MonoBehaviour
         }
     }
     #endregion
+    private void OnDrawGizmos()
+    {
+        Gizmos.color = Color.red;
+        Gizmos.DrawRay(transform.position, Vector3.down * _groundCheckDistance);
+
+        Vector3 center = _col.bounds.center;
+        Vector3 extents = new Vector3(_col.bounds.extents.x + 0.1f, 0f, 0f);
+
+        Vector3 leftPoint = center - extents;
+        Vector3 rightPoint = center + extents;
+
+        // Draw the horizontal line
+        Gizmos.color = Color.blue;
+        Gizmos.DrawLine(leftPoint, rightPoint);
+
+        // Draw edge grabbing raycast
+        Gizmos.color = Color.green;
+        Vector2 handLevel = (Vector2)_col.bounds.center + Vector2.up * _col.bounds.extents.y;
+        Gizmos.DrawRay(handLevel, Vector2.right * _col.bounds.extents.x * Mathf.Sign(_moveInput));
+    }
 }

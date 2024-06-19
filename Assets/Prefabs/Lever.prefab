@@ -27,7 +27,7 @@ Transform:
   m_GameObject: {fileID: 2988572143599967069}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.61728644, y: 0.566, z: 0.04821904}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -50,9 +50,10 @@ MonoBehaviour:
   _uiElementTransform: {fileID: 6727578793734762}
   playerInputHandler: {fileID: 0}
   isInRange: 0
-  uiObj: {fileID: 0}
   uiElement: {fileID: 5726135093121698029, guid: b66cac491c875974fa0fe4c9198052a4, type: 3}
   _animator: {fileID: 0}
+  _movingCellingTrigger: {fileID: 0}
+  _movingPlatformTrigger: {fileID: 0}
   onLeverActivated:
     m_PersistentCalls:
       m_Calls: []
