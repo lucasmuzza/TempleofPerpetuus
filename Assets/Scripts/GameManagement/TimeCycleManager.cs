@@ -85,25 +85,25 @@ public class TimeCycleManager : MonoBehaviour
         }
     }
 
-    // void ResetCycle()
-    // {
-    //     // Reset the cycle timer
-    //     cycleTimer = cycleDuration;
-    //     SceneController.instance.LoadSceneByName("TempleStart");
-    //     // Teleport the player to the initial position
-    //     if (player != null && resetPosition != null)
-    //     {
-    //         player.transform.position = resetPosition.position;
-    //         player.transform.rotation = resetPosition.rotation;
-    //     }
-    //     else if(player == null)
-    //     {
-    //         player = FindFirstObjectByType<PlayerController>().gameObject;
-    //         player.transform.position = resetPosition.position;
-    //         player.transform.rotation = resetPosition.rotation;
-    //     }
+    void ResetCycle()
+    {
+        // Reset the cycle timer
+        cycleTimer = cycleDuration;
+        SceneController.instance.LoadSceneByName("TempleStart");
+        // Teleport the player to the initial position
+        if (player != null && resetPosition != null)
+        {
+            player.transform.position = resetPosition.position;
+            player.transform.rotation = resetPosition.rotation;
+        }
+        else if(player == null)
+        {
+            player = FindFirstObjectByType<PlayerController>().gameObject;
+            player.transform.position = resetPosition.position;
+            player.transform.rotation = resetPosition.rotation;
+        }
        
-    // }
+    }
 
     public void StartIncrementingTime()
     {
@@ -133,7 +133,7 @@ public class TimeCycleManager : MonoBehaviour
             Debug.Log(currentRestartLevelAmount);
             }
             else{
-                Debug.Log("Cant anymore");
+                ResetCycle();
             }
     }
         

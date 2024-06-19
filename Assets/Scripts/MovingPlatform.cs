@@ -4,6 +4,7 @@ using UnityEngine;
 
 public class MovingPlatform : MonoBehaviour
 {
+    [SerializeField] private Animator _animator;
     [SerializeField] private Transform _startWaypoint;
     [SerializeField] private Transform _endWaypoint;
     [SerializeField] private float _platformMovingSpeed;
@@ -11,49 +12,69 @@ public class MovingPlatform : MonoBehaviour
     private MovingPlatformTrigger _movingPlatformTrigger;
     private bool _isMoving = false;
     private bool _hasReseted = false;
+    private Transform _currentTarget;
+
     void Start()
     {
+        _animator = GetComponent<Animator>();
         transform.position = _startWaypoint.position;
         _timeCycleManagerInstance = TimeCycleManager.instance;
         _movingPlatformTrigger = MovingPlatformTrigger.instance;
-        _timeCycleManagerInstance.onReset.AddListener(ResetCellingPosition);
-        _movingPlatformTrigger.onTriggerActivated.AddListener(MoveCelling);
+        _timeCycleManagerInstance.onReset.AddListener(ResetMovingPlatform);
+        _movingPlatformTrigger.onTriggerActivated.AddListener(MovePlatform);
         
+        _currentTarget = _endWaypoint; // Inicialmente, a plataforma se moverá em direção ao ponto final
     }
 
-    // Update is called once per frame
     void Update()
     {
-        if(_hasReseted == true)
+        if (_hasReseted == true)
         {
-            _timeCycleManagerInstance.onReset.RemoveListener(ResetCellingPosition);
+            _timeCycleManagerInstance.onReset.RemoveListener(ResetMovingPlatform);
         }
+
         if (_isMoving)
         {
-            // Mover o teto
+            // Mover a plataforma
             float step = _platformMovingSpeed * Time.deltaTime; // Calcular o passo de movimento baseado na velocidade e tempo
-            transform.position = Vector3.MoveTowards(transform.position, _endWaypoint.position, step);
+            transform.position = Vector3.MoveTowards(transform.position, _currentTarget.position, step);
 
-            // Verificar se o teto alcançou o ponto final
-            if (Vector3.Distance(transform.position, _endWaypoint.position) < 0.001f)
+            // Verificar se a plataforma alcançou o ponto alvo
+            if (Vector3.Distance(transform.position, _currentTarget.position) < 0.001f)
             {
-                _isMoving = false; // Parar o movimento quando o teto alcançar o ponto final
+                // Alternar entre o ponto inicial e o ponto final
+                _currentTarget = _currentTarget == _endWaypoint ? _startWaypoint : _endWaypoint;
             }
         }
+    }
 
-        if (_hasReseted)
+    public void OnCollisionEnter2D(Collision2D other)
+    {
+        if(other.gameObject.CompareTag("Player"))
         {
-            _timeCycleManagerInstance.onReset.RemoveListener(ResetCellingPosition);
+            other.gameObject.transform.SetParent(transform);
         }
     }
-    private void MoveCelling()
+
+    public void OnCollisionExit2D(Collision2D other)
+    {
+        if(other.gameObject.CompareTag("Player"))
+        {
+            other.gameObject.transform.SetParent(null);
+        }
+    }
+    private void MovePlatform()
     {
         _isMoving = true;
+        _animator.SetBool("Moving", true);
     }
 
-    private void ResetCellingPosition()
+    private void ResetMovingPlatform()
     {
         transform.position = _startWaypoint.position;
+        _currentTarget = _endWaypoint; // Redefinir o alvo para o ponto final
         _hasReseted = true;
+        _animator.SetBool("Moving", false);
+        _isMoving = false; // Parar a plataforma até que o evento de ativação do gatilho ocorra novamente
     }
 }
