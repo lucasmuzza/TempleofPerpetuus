@@ -11,13 +11,12 @@ public class Door : MonoBehaviour
     [SerializeField] private Animator _animator;
     [SerializeField] private bool _hasLevers;
     [SerializeField] private bool _hasOpenedDoor;
+    [SerializeField] private DoorTrigger _doorTrigger;
     private SceneController _sceneControllerInstance;
     private TimeCycleManager _timeCycleManagerInstance;
-    private DoorTrigger _doorTrigger;
     void Start()
     {
         leversOnScene = FindObjectsOfType<Levers>();
-        _doorTrigger = FindObjectOfType<DoorTrigger>();
         _animator = GetComponentInChildren<Animator>();
         if(_hasLevers)
         {

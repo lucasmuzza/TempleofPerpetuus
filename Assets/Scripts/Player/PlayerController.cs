@@ -102,10 +102,6 @@ public class PlayerController : MonoBehaviour
 
         _temps = FindObjectsOfType<Transform>();
         _isVisible = true;
-        foreach(DangerObjs dangerObj in _dangerObjs)
-        {
-            dangerObj.GetComponent<DangerObjs>().onKillPlayer.AddListener(Die);
-        }
 
         foreach(Transform temp in _temps)
         {

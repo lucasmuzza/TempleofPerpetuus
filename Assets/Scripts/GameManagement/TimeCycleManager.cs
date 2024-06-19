@@ -20,7 +20,7 @@ public class TimeCycleManager : MonoBehaviour
     public UnityEvent onUpdateSprites;
 
     private float cycleTimer;
-    private bool isIncrementingTime = false;
+    private bool isIncrementingTime;
     private SceneController _sceneControllerInstance;
     private float _sceneStartTime;
 
@@ -41,12 +41,25 @@ public class TimeCycleManager : MonoBehaviour
 
     void Start()
     {
+        Transform[] _temps = FindObjectsOfType<Transform>();
+        foreach(Transform temp in _temps)
+        {
+            if(temp.gameObject.CompareTag("ResetPoint"))
+            {
+                resetPosition = temp;
+                break;
+            }
+            else{
+                continue;
+            }
+        }
         cycleTimer = cycleDuration;
         player = FindFirstObjectByType<PlayerController>().gameObject;
         player.GetComponent<PlayerInputHandler>().onRestartLevel.AddListener(RestartLevel);
         timeIncreaserPlatform = FindFirstObjectByType<TimeIncreaserPlatform>();
         _sceneControllerInstance = SceneController.instance;
         _sceneControllerInstance.onLevelChangeStoreTime.AddListener(StoreCurrentTime);
+        _sceneControllerInstance.onLevelChangeStoreTime.AddListener(FindPlayerAndResetPos);
         if(timeIncreaserPlatform == null)
         {
             Debug.Log("Couldn't find the TimeIncreaserPlatform");
@@ -61,6 +74,7 @@ public class TimeCycleManager : MonoBehaviour
 
     void Update()
     {
+        Debug.Log(cycleTimer);
         if(timeIncreaserPlatform != null)
         {
             if (!isIncrementingTime)
@@ -110,6 +124,26 @@ public class TimeCycleManager : MonoBehaviour
             player = FindFirstObjectByType<PlayerController>().gameObject;
             player.transform.position = resetPosition.position;
             player.transform.rotation = resetPosition.rotation;
+        }
+    }
+
+    void FindPlayerAndResetPos()
+    {
+        if (player == null)
+        {
+            player = FindFirstObjectByType<PlayerController>().gameObject;
+        }
+        Transform[] _temps = FindObjectsOfType<Transform>();
+        foreach(Transform temp in _temps)
+        {
+            if(temp.gameObject.CompareTag("ResetPoint"))
+            {
+                resetPosition = temp;
+                break;
+            }
+            else{
+                continue;
+            }
         }
     }
 

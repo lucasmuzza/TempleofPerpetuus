@@ -55,10 +55,9 @@ public class SceneController : MonoBehaviour
     public void LoadSceneByIndex()
     {   
         
-        //int buildIndex = GetCurrentSceneIndex() + 2; // you need to comeback and change to 1 later.
+        int buildIndex = GetCurrentSceneIndex() + 1; // you need to comeback and change to 1 later.
         eventInvoked = false;
-        _previousIndex = GetCurrentSceneIndex();
-        SceneManager.LoadScene(3);
+        SceneManager.LoadScene(buildIndex);
         
     }
 
@@ -82,5 +81,7 @@ public class SceneController : MonoBehaviour
     {
         _currentScene = scene;
         _animator.SetBool("FadeOut",false);
+        onLevelChangeStoreTime?.Invoke();
+        onLevelChange?.Invoke();
     }
 }
