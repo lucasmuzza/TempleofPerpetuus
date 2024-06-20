@@ -15,7 +15,15 @@ public class MovingCelling : MonoBehaviour
         transform.position = _startWaypoint.position;
         _timeCycleManagerInstance = TimeCycleManager.instance;
         _movingCellingTriggerInstance = MovingCellingTrigger.instance;
-        _timeCycleManagerInstance.onReset.AddListener(ResetCellingPosition);
+        
+        if(_timeCycleManagerInstance != null)
+        {
+            _timeCycleManagerInstance.onReset.AddListener(ResetCellingPosition);
+        }
+        else
+        {
+            Debug.Log("Time cyle not found");
+        }
         _movingCellingTriggerInstance.onTriggerActivated.AddListener(MoveCelling);
         
     }

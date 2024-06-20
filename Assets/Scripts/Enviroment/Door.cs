@@ -28,7 +28,14 @@ public class Door : MonoBehaviour
         _hasOpenedDoor = false;
         _sceneControllerInstance = SceneController.instance;
         _timeCycleManagerInstance = TimeCycleManager.instance;
-        _timeCycleManagerInstance.onReset.AddListener(CloseDoor);
+        if(_timeCycleManagerInstance != null)
+        {
+            _timeCycleManagerInstance.onReset.AddListener(CloseDoor);
+        }
+        else
+        {
+            Debug.Log("Time cyle not found");
+        }
     }
 
     void Update()

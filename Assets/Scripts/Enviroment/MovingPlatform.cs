@@ -12,7 +12,7 @@ public class MovingPlatform : MonoBehaviour
     private MovingPlatformTrigger _movingPlatformTrigger;
     private bool _isMoving = false;
     private bool _hasReseted = false;
-    private Transform _currentTarget;
+    [SerializeField] private Transform _currentTarget;
 
     void Start()
     {
@@ -20,29 +20,30 @@ public class MovingPlatform : MonoBehaviour
         transform.position = _startWaypoint.position;
         _timeCycleManagerInstance = TimeCycleManager.instance;
         _movingPlatformTrigger = MovingPlatformTrigger.instance;
-        _timeCycleManagerInstance.onReset.AddListener(ResetMovingPlatform);
         _movingPlatformTrigger.onTriggerActivated.AddListener(MovePlatform);
-        
-        _currentTarget = _endWaypoint; // Inicialmente, a plataforma se moverá em direção ao ponto final
+        if(_timeCycleManagerInstance != null)
+        {
+            _timeCycleManagerInstance.onReset.AddListener(ResetMovingPlatform);
+        }
+        else
+        {
+            Debug.Log("Time cyle not found");
+        }
+        _currentTarget = _endWaypoint;
     }
 
     void Update()
     {
-        if (_hasReseted == true)
-        {
-            _timeCycleManagerInstance.onReset.RemoveListener(ResetMovingPlatform);
-        }
-
         if (_isMoving)
         {
-            // Mover a plataforma
-            float step = _platformMovingSpeed * Time.deltaTime; // Calcular o passo de movimento baseado na velocidade e tempo
+            Debug.Log("Moving");
+
+            float step = _platformMovingSpeed * Time.deltaTime;
             transform.position = Vector3.MoveTowards(transform.position, _currentTarget.position, step);
 
-            // Verificar se a plataforma alcançou o ponto alvo
+            
             if (Vector3.Distance(transform.position, _currentTarget.position) < 0.001f)
             {
-                // Alternar entre o ponto inicial e o ponto final
                 _currentTarget = _currentTarget == _endWaypoint ? _startWaypoint : _endWaypoint;
             }
         }
@@ -63,18 +64,18 @@ public class MovingPlatform : MonoBehaviour
             other.gameObject.transform.SetParent(null);
         }
     }
-    private void MovePlatform()
+    public void MovePlatform()
     {
         _isMoving = true;
         _animator.SetBool("Moving", true);
     }
 
-    private void ResetMovingPlatform()
+    public void ResetMovingPlatform()
     {
         transform.position = _startWaypoint.position;
-        _currentTarget = _endWaypoint; // Redefinir o alvo para o ponto final
+        _currentTarget = _endWaypoint;
         _hasReseted = true;
         _animator.SetBool("Moving", false);
-        _isMoving = false; // Parar a plataforma até que o evento de ativação do gatilho ocorra novamente
+        _isMoving = false;
     }
 }

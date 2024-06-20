@@ -52,6 +52,10 @@ public class Levers : BaseInteractableObj
         }
         _animator.SetTrigger("LeverActive");
     }
+    public void ResetLever()
+    {
+        _animator.SetTrigger("LeverActive");
+    }
     public override void OnTriggerEnter2D(Collider2D other)
     {
         if(other.gameObject.CompareTag("Player"))
