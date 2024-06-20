@@ -6,6 +6,7 @@ using UnityEngine.Events;
 public class DoorTrigger : MonoBehaviour
 {
     public UnityEvent onOpenDoor;
+    public bool hasPassedIt;
     void Start()
     {
         
@@ -21,7 +22,8 @@ public class DoorTrigger : MonoBehaviour
     {
         if(other.gameObject.CompareTag("Player"))
         {
-            onOpenDoor?.Invoke();
+            //onOpenDoor?.Invoke();
+            hasPassedIt = true;
         }
     }
 }

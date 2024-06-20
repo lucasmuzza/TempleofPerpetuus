@@ -38,11 +38,9 @@ public class SceneController : MonoBehaviour
     }
     void Update()
     {
-        if(GetCurrentSceneIndex() != _previousIndex && eventInvoked == false)
+        if(GetCurrentSceneIndex() != _previousIndex && eventInvoked == true)
         {
-            onLevelChangeStoreTime?.Invoke();
-            onLevelChange?.Invoke();
-            eventInvoked = true;
+            _animator.SetBool("FadeOut",false);
         }
     }
 
@@ -54,11 +52,10 @@ public class SceneController : MonoBehaviour
 
     public void LoadSceneByIndex()
     {   
-        
-        int buildIndex = GetCurrentSceneIndex() + 1; // you need to comeback and change to 1 later.
-        eventInvoked = false;
+        _previousIndex = GetCurrentSceneIndex();
+        int buildIndex = GetCurrentSceneIndex() + 1;
         SceneManager.LoadScene(buildIndex);
-        
+        eventInvoked = true;
     }
 
     public void LoadSceneByName(string sceneName)
@@ -80,7 +77,6 @@ public class SceneController : MonoBehaviour
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         _currentScene = scene;
-        _animator.SetBool("FadeOut",false);
         onLevelChangeStoreTime?.Invoke();
         onLevelChange?.Invoke();
     }

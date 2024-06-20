@@ -14,10 +14,10 @@ public class MovingCellingTrigger : MonoBehaviour
         if(instance == null)
         {
             instance = this;
-            DontDestroyOnLoad(gameObject);
+            //DontDestroyOnLoad(gameObject);
         }
         else{
-            Destroy(gameObject);
+            //Destroy(gameObject);
         }
     }
     public void OnTriggerEnter2D(Collider2D other) 

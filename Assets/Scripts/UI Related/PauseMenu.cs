@@ -27,6 +27,7 @@ public class PauseMenu : MonoBehaviour
     {
         gameManagerInstance = GameManager.instance;
         gameManagerInstance.onOpenPauseMenu.AddListener(OpenPauseMenu);
+        uiObj = GetComponentInChildren<GameObject>();
     }
 
     void Update()

@@ -37,9 +37,9 @@ public class Door : MonoBehaviour
         {
             OpenDoor();
         }
-        else if(!_hasLevers)
+        else if(!_hasLevers && _doorTrigger.hasPassedIt == true)
         {
-            _doorTrigger.onOpenDoor.AddListener(OpenDoor);
+            OpenDoor();
         }
     }
 
@@ -59,6 +59,7 @@ public class Door : MonoBehaviour
     {
         _animator.SetBool("Opening", false);
         _hasOpenedDoor = false;
+        _doorTrigger.hasPassedIt = false;
     }
     private void OpenDoor()
     {
