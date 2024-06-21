@@ -11,9 +11,6 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/StartCutscene.unity
     guid: f5c41f6398ffd9d41b017ad604a93a05
-  - enabled: 0
-    path: Assets/Scenes/Test.unity
-    guid: 8cf7f7d67797e8b43a36054906c4385f
   - enabled: 1
     path: Assets/Scenes/Level01.unity
     guid: b3629383044901f4a874d4e61617dea7
@@ -37,11 +34,5 @@ EditorBuildSettings:
     guid: 9ecf63ee032e23e49bec1b964b55e3c3
   - enabled: 1
     path: Assets/Scenes/Level08.unity
-    guid: ede2a53905d8d04488a10812d4ed1499
-  - enabled: 1
-    path: Assets/Scenes/Level09.unity
-    guid: df5c5945b5251b149ae3fc32fbfea6c0
-  - enabled: 1
-    path: Assets/Scenes/Level10.unity
-    guid: b754046335cc36d42b678d7727b38eff
+    guid: c9a40b7b65cfe5a4497218559f043998
   m_configObjects: {}

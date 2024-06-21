@@ -1,7 +1,7 @@
 {
   "dependencies": {
     "com.dr.gamelab.audiomiddleware": {
-      "version": "file:C:/Users/Mucaf/Downloads/gamelab-audio-middleware-main",
+      "version": "file:C:/Users/Bowser/Downloads/gamelab-audio-middleware-main",
       "depth": 0,
       "source": "local",
       "dependencies": {}

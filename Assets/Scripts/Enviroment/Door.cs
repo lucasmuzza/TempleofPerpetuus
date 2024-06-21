@@ -84,11 +84,12 @@ public class Door : MonoBehaviour
         if(other.gameObject.CompareTag("Player") && _hasOpenedDoor)
         {
             _sceneControllerInstance.FadeIn();
+            _sceneControllerInstance.LoadSceneByIndex();
         }
-        _sceneControllerInstance.LoadSceneByIndex();
+        
     }
     public void ChangeScene()
     {
-        
+       
     }
 }

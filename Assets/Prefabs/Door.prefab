@@ -48,6 +48,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   leversOnScene: []
   levers: []
+  uiCanvas: {fileID: 0}
   _animator: {fileID: 0}
   _hasLevers: 0
   _hasOpenedDoor: 0

@@ -8,10 +8,10 @@ public class TimeIncreaserPlatform : BaseInteractableObj
 {
     [SerializeField] private ParticleSystem _particleSystem;
     [SerializeField] private Light2D _light2D;
-   
+
     public UnityEvent onIncreamentingTime;
     public UnityEvent onStopIncreamentingTime;
-    
+
     public override void Awake() 
     {
         base.Awake();
@@ -19,6 +19,7 @@ public class TimeIncreaserPlatform : BaseInteractableObj
         _light2D = GetComponentInChildren<Light2D>();
         _light2D.enabled = false;
     }
+
     public override void OnTriggerEnter2D(Collider2D other)
     {
         if(other.gameObject.CompareTag("Player"))
@@ -29,8 +30,8 @@ public class TimeIncreaserPlatform : BaseInteractableObj
             isInRange = true;
             _light2D.enabled = true;
         }
-
     }
+
     public override void OnTriggerExit2D(Collider2D other) 
     {
         if(other.gameObject.CompareTag("Player"))
