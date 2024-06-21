@@ -391,6 +391,7 @@ MonoBehaviour:
   _clips:
   - {fileID: 8300000, guid: a36369805ba721a44a4463d79d775427, type: 3}
   - {fileID: 8300000, guid: b9e007e732345d946a1ccc80cade50aa, type: 3}
+  - {fileID: 8300000, guid: b629afcb1e869104ebe3feaa8b3f6bf3, type: 3}
   _isVisible: 0
   revealDuration: 1
   _dangerObjs:

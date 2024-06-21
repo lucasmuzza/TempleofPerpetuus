@@ -66,7 +66,6 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private bool _isVisible;
 
     public float revealDuration = 1.0f; // Duration for the reveal effect
-    private bool _triedToGrabEdge = false;
     private Vector2 direction;
     private SceneController _sceneControllerInstance;
     private GameManager _gameManagerInstance;
@@ -143,6 +142,18 @@ public class PlayerController : MonoBehaviour
                 HandleJump();
             }
         }
+        // if(_moveInput != 0)
+        // {
+        //     _isMoving = true;
+        // }
+        // else if(_moveInput != 0 && _isGrounded)
+        // {
+            
+        // }
+        // else{
+        //     _isMoving = false;
+        // }
+        // Debug.Log(_isMoving);
     }
 
     private void FixedUpdate()
@@ -164,7 +175,6 @@ public class PlayerController : MonoBehaviour
             _rb.velocity = new Vector2(_rb.velocity.x, 0f); // Reset vertical velocity on ground
             _isInAir = false;
             _canJump = true;
-            _triedToGrabEdge = false; // Reset edge grab attempt when grounded
             _lastTimeCoyote = 0f;
             _audioPlayed = false; // Reseta o controle de áudio ao tocar o chão
         }
@@ -198,6 +208,15 @@ public class PlayerController : MonoBehaviour
         }
 
         HandleMovement();
+        // if(_moveInput != 0 && _isGrounded)
+        // {
+        //     _audioSource.clip = _clips[0];
+        //     _audioSource.Play();
+        // }
+        // else if( _moveInput == 0 && _isGrounded)
+        // {
+        //     _audioSource.Stop();
+        // }
 
         // Handle Jump Buffered
         if (_jumpBuffered && _isGrounded)
@@ -206,7 +225,8 @@ public class PlayerController : MonoBehaviour
         }
 
         // Handle Edge Grabbing
-        if (_isInAir && !_isGrounded && !_triedToGrabEdge && IsTouchingSide())
+        //Can add the try bool because it doesn't allow to grab when falling multiple times like in the scene 06
+        if (_isInAir && !_isGrounded && IsTouchingSide())
         {
             HandleEdgeGrabbing();
         }
@@ -233,10 +253,13 @@ public class PlayerController : MonoBehaviour
 
     public void Die()
     {
+        _audioSource.clip = _clips[2];
+        _audioSource.Play();
         Debug.Log("Dying");
         _animator.SetBool("Moving", false);
         _animator.SetBool("Falling", false);
         _animator.SetBool("Jumping", false);
+        
         if (_isVisible)
         {
             StartCoroutine(Desintegrate());
@@ -263,7 +286,6 @@ public class PlayerController : MonoBehaviour
     private void HandleMovement()
     {
         _moveInput = _playerInputHandler.movementInput.x;
-
         if (_moveInput != 0)
         {
             _animator.SetBool("Moving", true);
@@ -313,14 +335,12 @@ public class PlayerController : MonoBehaviour
 
     private void HandleJumpFromHang()
     {
-        if (!_audioPlayed)
-        {
-            _audioSource.clip = _clips[1];
-            _audioSource.Play();
-            _audioPlayed = true; // Define como true após tocar o áudio
-        }
+       
+        _audioSource.clip = _clips[1];
+        _audioSource.Play();
+        _audioPlayed = true; // Define como true após tocar o áudio
         _rb.gravityScale = 1f;
-        _rb.velocity = Vector2.up * (_jumpForce + 2.5f);
+        _rb.velocity = Vector2.up * (_jumpForce + 3.2f);
         _jumpBuffered = false;
         _isHanging = false;
         _isInAir = true;
@@ -358,13 +378,11 @@ public class PlayerController : MonoBehaviour
             }
             else
             {
-                _triedToGrabEdge = true;
                 _canJump = false;
             }
         }
         else
         {
-            _triedToGrabEdge = true;
             _canJump = false;
         }
     }

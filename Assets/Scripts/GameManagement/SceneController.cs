@@ -9,8 +9,11 @@ public class SceneController : MonoBehaviour
     public static SceneController instance;
 
     // A cena atual em que o jogador está
+   
+    public Animator _animator;
+    public GameObject uiFadeIn;
+    public GameObject uiFadeOut;
     private Scene _currentScene;
-    private Animator _animator;
     private int _previousIndex;
     private bool eventInvoked = false;
     public UnityEvent onLevelChangeStoreTime;
@@ -41,6 +44,7 @@ public class SceneController : MonoBehaviour
         if(GetCurrentSceneIndex() != _previousIndex && eventInvoked == true)
         {
             _animator.SetBool("FadeOut",false);
+            uiFadeOut.gameObject.SetActive(false);
         }
     }
 
@@ -75,9 +79,25 @@ public class SceneController : MonoBehaviour
     }
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
-    {
+    {    
+        uiFadeIn.gameObject.SetActive(false);
+        FadeOut();
         _currentScene = scene;
         onLevelChangeStoreTime?.Invoke();
         onLevelChange?.Invoke();
+    }
+
+    public void FadeIn()
+    {
+        Debug.Log("Fading In");
+        uiFadeIn.gameObject.SetActive(true);
+        _animator.SetBool("FadeIn",true);
+    }
+
+    public void FadeOut()
+    {
+        Debug.Log("Fading Out");
+        uiFadeOut.gameObject.SetActive(true);
+        _animator.SetBool("FadeOut",true);
     }
 }

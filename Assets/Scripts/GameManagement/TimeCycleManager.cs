@@ -74,36 +74,33 @@ public class TimeCycleManager : MonoBehaviour
 
     void Update()
     {
-        Debug.Log(cycleTimer);
-        if(timeIncreaserPlatform != null)
+        //Debug.Log(cycleTimer);
+        if (!isIncrementingTime)
         {
-            if (!isIncrementingTime)
-            {
-                // Decrement the timer each frame
-                cycleTimer -= Time.deltaTime;
+            // Decrement the timer each frame
+            cycleTimer -= Time.deltaTime;
 
-                // Check if the cycle time has ended
-                if (cycleTimer <= 0)
-                {
-                    ResetCycle();
-                }
+            // Check if the cycle time has ended
+            if (cycleTimer <= 0)
+            {
+                ResetCycle();
             }
-            else
+        }
+        else
+        {
+            // Increment the timer each frame
+            cycleTimer += Time.deltaTime;
+
+            // Check if the cycle timer exceeds the maximum recoverable amount
+            if (cycleTimer > _sceneStartTime + _maxAmountOfRecover)
             {
-                // Increment the timer each frame
-                cycleTimer += Time.deltaTime;
+                cycleTimer = _sceneStartTime + _maxAmountOfRecover; // Prevent exceeding the max recoverable amount
+            }
 
-                // Check if the cycle timer exceeds the maximum recoverable amount
-                if (cycleTimer > _sceneStartTime + _maxAmountOfRecover)
-                {
-                    cycleTimer = _sceneStartTime + _maxAmountOfRecover; // Prevent exceeding the max recoverable amount
-                }
-
-                // Ensure cycle timer does not exceed the total cycle duration
-                if (cycleTimer > cycleDuration)
-                {
-                    cycleTimer = cycleDuration; // Prevent exceeding the max cycle duration
-                }
+            // Ensure cycle timer does not exceed the total cycle duration
+            if (cycleTimer > cycleDuration)
+            {
+                cycleTimer = cycleDuration; // Prevent exceeding the max cycle duration
             }
         }
     }

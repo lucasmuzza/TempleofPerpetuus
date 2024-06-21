@@ -5,14 +5,16 @@ using UnityEngine.Events;
 
 public class GameManager : MonoBehaviour
 {
-    public static GameManager instance { get; private set;}
-    
+     public static GameManager instance { get; private set; }
+
     public AudioSource audioSource;
     public PlayerController playerControllerInstance;
     public PauseMenu pauseMenuInstance;
     public bool isGamePaused = false;
+
     public UnityEvent onOpenPauseMenu;
     public UnityEvent onClosePauseMenu;
+
     private void Awake()
     {
         if (instance == null)
@@ -22,22 +24,32 @@ public class GameManager : MonoBehaviour
         }
         else
         {
-            Destroy(gameObject); 
+            Destroy(gameObject);
         }
     }
-    void Start()
+
+    private void Start()
     {
         isGamePaused = false;
         audioSource = GetComponent<AudioSource>();
+
         playerControllerInstance = PlayerController.instance;
         pauseMenuInstance = PauseMenu.instance;
-        playerControllerInstance.GetComponent<PlayerInputHandler>().onPause.AddListener(OnPause);
-        pauseMenuInstance.GetComponent<PauseMenu>().onResumeButtonClicked.AddListener(OnResumeGameplay);
+
+        if (playerControllerInstance != null)
+        {
+            playerControllerInstance.GetComponent<PlayerInputHandler>().onPause.AddListener(OnPause);
+        }
+
+        if (pauseMenuInstance != null)
+        {
+            pauseMenuInstance.onResumeButtonClicked.AddListener(OnResumeGameplay);
+        }
     }
 
-    void Update()
+    private void Update()
     {
-        if(isGamePaused == true)
+        if (isGamePaused)
         {
             playerControllerInstance.GetComponent<PlayerInputHandler>().movementInput = Vector2.zero;
         }
@@ -48,7 +60,7 @@ public class GameManager : MonoBehaviour
         isGamePaused = true;
         onOpenPauseMenu?.Invoke();
     }
-    
+
     public void OnResumeGameplay()
     {
         isGamePaused = false;

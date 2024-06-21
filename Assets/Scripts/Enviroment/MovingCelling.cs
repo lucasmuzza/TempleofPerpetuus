@@ -4,6 +4,7 @@ using UnityEngine;
 
 public class MovingCelling : MonoBehaviour
 {
+    [SerializeField] private AudioSource _audioSource;
     [SerializeField] private Transform _startWaypoint;
     [SerializeField] private Transform _endWaypoint;
     [SerializeField] private float _cellingMoveSpeed;
@@ -12,6 +13,7 @@ public class MovingCelling : MonoBehaviour
     private bool _isMoving = false;
     void Start()
     {
+        _audioSource = GetComponent<AudioSource>();
         transform.position = _startWaypoint.position;
         _timeCycleManagerInstance = TimeCycleManager.instance;
         _movingCellingTriggerInstance = MovingCellingTrigger.instance;
@@ -41,17 +43,20 @@ public class MovingCelling : MonoBehaviour
             if (Vector3.Distance(transform.position, _endWaypoint.position) < 0.001f)
             {
                 _isMoving = false; // Parar o movimento quando o teto alcançar o ponto final
+                _audioSource.Stop();
             }
         }
     }
     public void MoveCelling()
     {
         _isMoving = true;
+        _audioSource.Play();
     }
 
     public void ResetCellingPosition()
     {
         transform.position = _startWaypoint.position;
         _isMoving = false;
+        _audioSource.Stop();
     }
 }

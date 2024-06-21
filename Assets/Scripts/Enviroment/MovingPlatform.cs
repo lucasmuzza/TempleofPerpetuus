@@ -5,18 +5,19 @@ using UnityEngine;
 public class MovingPlatform : MonoBehaviour
 {
     [SerializeField] private Animator _animator;
+    [SerializeField] private AudioSource _audioSource;
     [SerializeField] private Transform _startWaypoint;
     [SerializeField] private Transform _endWaypoint;
     [SerializeField] private float _platformMovingSpeed;
     private TimeCycleManager _timeCycleManagerInstance;
     private MovingPlatformTrigger _movingPlatformTrigger;
     private bool _isMoving = false;
-    private bool _hasReseted = false;
     [SerializeField] private Transform _currentTarget;
 
     void Start()
     {
         _animator = GetComponent<Animator>();
+        _audioSource = GetComponent<AudioSource>();
         transform.position = _startWaypoint.position;
         _timeCycleManagerInstance = TimeCycleManager.instance;
         _movingPlatformTrigger = MovingPlatformTrigger.instance;
@@ -67,14 +68,15 @@ public class MovingPlatform : MonoBehaviour
     public void MovePlatform()
     {
         _isMoving = true;
+        _audioSource.Play();
         _animator.SetBool("Moving", true);
     }
 
     public void ResetMovingPlatform()
     {
         transform.position = _startWaypoint.position;
+        _audioSource.Stop();
         _currentTarget = _endWaypoint;
-        _hasReseted = true;
         _animator.SetBool("Moving", false);
         _isMoving = false;
     }

@@ -8,9 +8,12 @@ using UnityEngine.SceneManagement;
 public class PauseMenu : MonoBehaviour
 {
     public static PauseMenu instance;
+
     public UnityEvent onResumeButtonClicked;
+    public GameObject pauseMenuUI;
+    public bool isPaused = false;
     public GameManager gameManagerInstance;
-    public GameObject uiObj;
+
     private void Awake()
     {
         if (instance == null)
@@ -20,35 +23,59 @@ public class PauseMenu : MonoBehaviour
         }
         else
         {
-            Destroy(gameObject); 
+            Destroy(gameObject);
+            return;
         }
     }
-    void Start()
+
+    private void Start()
     {
         gameManagerInstance = GameManager.instance;
         gameManagerInstance.onOpenPauseMenu.AddListener(OpenPauseMenu);
-        uiObj = GetComponentInChildren<GameObject>();
     }
 
-    void Update()
+    private void Update()
     {
-        
+        if (Input.GetKeyDown(KeyCode.Escape))
+        {
+            if (isPaused)
+            {
+                Resume();
+            }
+            else
+            {
+                Pause();
+            }
+        }
     }
-    
+
     public void OpenPauseMenu()
     {
-        uiObj.gameObject.SetActive(true);
+        pauseMenuUI.SetActive(true);
+        Time.timeScale = 0f; // Pausar o tempo do jogo
+        isPaused = true;
     }
 
-    public void ResumeGameplay()
+    public void Resume()
     {
+        Debug.Log("Resume button clicked");
         onResumeButtonClicked?.Invoke();
-        uiObj.gameObject.SetActive(false);
+        pauseMenuUI.SetActive(false);
+        Time.timeScale = 1f; // Retomar o tempo do jogo
+        isPaused = false;
     }
 
-    public void MainMenu()
+    public void Pause()
     {
-        uiObj.gameObject.SetActive(false);
+        pauseMenuUI.SetActive(true);
+        Time.timeScale = 0f; // Pausar o tempo do jogo
+        isPaused = true;
+    }
+
+    public void LoadMainMenu()
+    {
+        Debug.Log("MainMenu button clicked");
+        Time.timeScale = 1f; // Certificar de que o tempo está correndo ao carregar o menu principal
         SceneManager.LoadScene("MainMenu");
     }
 }

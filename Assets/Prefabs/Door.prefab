@@ -51,6 +51,7 @@ MonoBehaviour:
   _animator: {fileID: 0}
   _hasLevers: 0
   _hasOpenedDoor: 0
+  _doorTrigger: {fileID: 0}
 --- !u!61 &8588426721257948593
 BoxCollider2D:
   m_ObjectHideFlags: 0

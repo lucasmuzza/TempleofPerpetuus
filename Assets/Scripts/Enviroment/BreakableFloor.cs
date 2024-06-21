@@ -6,6 +6,7 @@ public class BreakableFloor : MonoBehaviour
 {
     [SerializeField] private Material _material;
     [SerializeField] private Collider2D _col;
+    [SerializeField] private AudioSource _audioSource;
     [SerializeField] private bool _isVisible;
     [SerializeField] private float _timeToReveal = 4f;
     [SerializeField] private float _revealDuration = 1.0f; // Duration for the reveal effect
@@ -18,6 +19,7 @@ public class BreakableFloor : MonoBehaviour
         _material.SetFloat("DissolveAmount",0f);
         _canRegenerate = false;
         _col = GetComponent<Collider2D>();
+        _audioSource = GetComponent<AudioSource>();
     }
 
     void Update()
@@ -43,7 +45,7 @@ public class BreakableFloor : MonoBehaviour
     private IEnumerator Desintegrate()
     {
         float elapsedTime = 0f;
-        
+        _audioSource.Play();   
         while (elapsedTime < _revealDuration)
         {
             elapsedTime += Time.deltaTime;

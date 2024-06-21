@@ -36,6 +36,10 @@ public class Door : MonoBehaviour
         {
             Debug.Log("Time cyle not found");
         }
+        if(_sceneControllerInstance != null)
+        {
+            _sceneControllerInstance.onLevelChange.AddListener(ChangeScene);
+        }
     }
 
     void Update()
@@ -79,7 +83,12 @@ public class Door : MonoBehaviour
     {
         if(other.gameObject.CompareTag("Player") && _hasOpenedDoor)
         {
-            _sceneControllerInstance.LoadSceneByIndex();
+            _sceneControllerInstance.FadeIn();
         }
+        _sceneControllerInstance.LoadSceneByIndex();
+    }
+    public void ChangeScene()
+    {
+        
     }
 }
