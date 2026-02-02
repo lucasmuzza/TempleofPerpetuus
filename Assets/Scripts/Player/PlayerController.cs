@@ -172,7 +172,7 @@ public class PlayerController : MonoBehaviour
             _animator.SetBool("Jumping", false);
             _animator.SetBool("Falling", false);
             _lastTimeGrounded = Time.time;
-            _rb.velocity = new Vector2(_rb.velocity.x, 0f); // Reset vertical velocity on ground
+            _rb.linearVelocity = new Vector2(_rb.linearVelocity.x, 0f); // Reset vertical velocity on ground
             _isInAir = false;
             _canJump = true;
             _lastTimeCoyote = 0f;
@@ -185,13 +185,13 @@ public class PlayerController : MonoBehaviour
             _animator.SetBool("Falling", true);
 
             // Apply gravity modifiers
-            if (_rb.velocity.y < 0)
+            if (_rb.linearVelocity.y < 0)
             {
-                _rb.velocity += Vector2.up * Physics2D.gravity.y * (_fallMultiplier - 1) * Time.fixedDeltaTime;
+                _rb.linearVelocity += Vector2.up * Physics2D.gravity.y * (_fallMultiplier - 1) * Time.fixedDeltaTime;
             }
-            else if (_rb.velocity.y > 0)
+            else if (_rb.linearVelocity.y > 0)
             {
-                _rb.velocity += Vector2.up * Physics2D.gravity.y * (_lowJumpMultiplier - 1) * Time.fixedDeltaTime;
+                _rb.linearVelocity += Vector2.up * Physics2D.gravity.y * (_lowJumpMultiplier - 1) * Time.fixedDeltaTime;
             }
         }
 
@@ -303,7 +303,7 @@ public class PlayerController : MonoBehaviour
             _animator.SetBool("Moving", false);
         }
 
-        _rb.velocity = new Vector2(_moveInput * _speed, _rb.velocity.y);
+        _rb.linearVelocity = new Vector2(_moveInput * _speed, _rb.linearVelocity.y);
     }
 
     private void CantJump()
@@ -319,7 +319,7 @@ public class PlayerController : MonoBehaviour
     private void HandleJump()
     {
         _animator.SetBool("Jumping", true);
-        _rb.velocity = Vector2.up * _jumpForce;
+        _rb.linearVelocity = Vector2.up * _jumpForce;
         if (!_audioPlayed)
         {
             _audioSource.clip = _clips[1];
@@ -340,7 +340,7 @@ public class PlayerController : MonoBehaviour
         _audioSource.Play();
         _audioPlayed = true; // Define como true após tocar o áudio
         _rb.gravityScale = 1f;
-        _rb.velocity = Vector2.up * (_jumpForce + 3.2f);
+        _rb.linearVelocity = Vector2.up * (_jumpForce + 3.2f);
         _jumpBuffered = false;
         _isHanging = false;
         _isInAir = true;
@@ -370,7 +370,7 @@ public class PlayerController : MonoBehaviour
                 _animator.SetBool("Grabing", true);
                 _animator.SetBool("Jumping", false);
                 _rb.gravityScale = 0f;
-                _rb.velocity = Vector2.zero;
+                _rb.linearVelocity = Vector2.zero;
                 _isInAir = false;
                 _isGrounded = false;
                 _isHanging = true;
